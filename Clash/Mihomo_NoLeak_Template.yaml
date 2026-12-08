@@ -1,0 +1,301 @@
+#---------------------------------------------------#
+# Mihomo (Clash.Meta) 开箱即用完整模板（零 DNS 泄露版）
+# 仓库：https://github.com/huidegit2/ACL4SSR
+# 使用方式：在 proxies 填入你的节点（或改用 proxy-providers）即可直接导入使用
+#---------------------------------------------------#
+
+mixed-port: 7890
+allow-lan: true
+bind-address: "*"
+mode: rule
+log-level: info
+ipv6: true
+unified-delay: true
+tcp-concurrent: true
+find-process-mode: strict
+
+external-controller: 127.0.0.1:9090
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  override-destination: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  skip-domain:
+    - Mijia Cloud
+    - "+.push.apple.com"
+
+tun:
+  enable: true
+  stack: mixed
+  dns-hijack:
+    - "any:53"
+    - "tcp://any:53"
+  auto-route: true
+  auto-detect-interface: true
+  strict-route: true
+
+dns:
+  enable: true
+  ipv6: true
+  listen: 0.0.0.0:1053
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  respect-rules: true
+  use-hosts: true
+  use-system-hosts: true
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "localhost.ptlogin2.qq.com"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "time.*.com"
+    - "ntp.*.com"
+    - "+.ntp.org"
+    - "+.stun.*.*"
+    - "+.stun.*.*.*"
+    - "+.stun.*.*.*.*"
+    - "lens.l.google.com"
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  proxy-server-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://doh.pub/dns-query
+  direct-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://doh.pub/dns-query
+  nameserver:
+    - https://1.1.1.1/dns-query#🚀 节点选择
+    - https://8.8.8.8/dns-query#🚀 节点选择
+  nameserver-policy:
+    "geosite:cn,private":
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
+
+# 在此处填入你的节点，或使用 proxy-providers 挂载订阅
+proxies: []
+
+proxy-groups:
+  - name: 🚀 节点选择
+    type: select
+    proxies:
+      - ♻️ 自动选择
+      - 🚀 手动切换
+      - DIRECT
+
+  - name: ♻️ 自动选择
+    type: url-test
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    include-all: true
+
+  - name: 🚀 手动切换
+    type: select
+    include-all: true
+
+  - name: 💬 Ai平台
+    type: select
+    proxies:
+      - 🚀 节点选择
+      - ♻️ 自动选择
+      - 🚀 手动切换
+      - DIRECT
+
+  - name: 📲 电报消息
+    type: select
+    proxies:
+      - 🚀 节点选择
+      - ♻️ 自动选择
+      - 🚀 手动切换
+      - DIRECT
+
+  - name: 📹 油管视频
+    type: select
+    proxies:
+      - 🚀 节点选择
+      - ♻️ 自动选择
+      - 🚀 手动切换
+      - DIRECT
+
+  - name: 🌍 国外媒体
+    type: select
+    proxies:
+      - 🚀 节点选择
+      - ♻️ 自动选择
+      - 🚀 手动切换
+      - DIRECT
+
+  - name: 📺 哔哩哔哩
+    type: select
+    proxies:
+      - 🎯 全球直连
+      - 🚀 节点选择
+      - 🚀 手动切换
+
+  - name: 🌏 国内媒体
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 节点选择
+      - 🚀 手动切换
+
+  - name: 📢 谷歌FCM
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 节点选择
+      - 🚀 手动切换
+
+  - name: Ⓜ️ 微软Bing
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 节点选择
+      - 🚀 手动切换
+
+  - name: Ⓜ️ 微软云盘
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 节点选择
+      - 🚀 手动切换
+
+  - name: Ⓜ️ 微软服务
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 节点选择
+      - 🚀 手动切换
+
+  - name: 🍎 苹果服务
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 节点选择
+      - 🚀 手动切换
+
+  - name: 🎮 游戏平台
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 节点选择
+      - 🚀 手动切换
+
+  - name: 🎶 网易音乐
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 节点选择
+
+  - name: 🎯 全球直连
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 节点选择
+
+  - name: 🛑 广告拦截
+    type: select
+    proxies:
+      - REJECT
+      - DIRECT
+
+  - name: 🍃 应用净化
+    type: select
+    proxies:
+      - REJECT
+      - DIRECT
+
+  - name: 🐟 漏网之鱼
+    type: select
+    proxies:
+      - 🚀 节点选择
+      - ♻️ 自动选择
+      - DIRECT
+      - 🚀 手动切换
+
+rule-anchor:
+  acl: &acl
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+
+rule-providers:
+  LocalAreaNetwork: {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/LocalAreaNetwork.list}
+  UnBan:            {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/UnBan.list}
+  BanAD:            {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/BanAD.list}
+  BanProgramAD:     {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/BanProgramAD.list}
+  GoogleFCM:        {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Ruleset/GoogleFCM.list}
+  GoogleCN:         {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/GoogleCN.list}
+  SteamCN:          {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Ruleset/SteamCN.list}
+  Bing:             {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Bing.list}
+  OneDrive:         {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/OneDrive.list}
+  Microsoft:        {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Microsoft.list}
+  Apple:            {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Apple.list}
+  Telegram:         {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Telegram.list}
+  AI:               {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Ruleset/AI.list}
+  OpenAi:           {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Ruleset/OpenAi.list}
+  NetEaseMusic:     {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Ruleset/NetEaseMusic.list}
+  Epic:             {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Ruleset/Epic.list}
+  Origin:           {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Ruleset/Origin.list}
+  Sony:             {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Ruleset/Sony.list}
+  Steam:            {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Ruleset/Steam.list}
+  Nintendo:         {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Ruleset/Nintendo.list}
+  YouTube:          {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Ruleset/YouTube.list}
+  BilibiliHMT:      {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Ruleset/BilibiliHMT.list}
+  Bilibili:         {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Ruleset/Bilibili.list}
+  ChinaMedia:       {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/ChinaMedia.list}
+  ProxyMedia:       {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/ProxyMedia.list}
+  ProxyGFWlist:     {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/ProxyGFWlist.list}
+  ChinaDomain:      {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/ChinaDomain.list}
+  ChinaCompanyIp:   {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/ChinaCompanyIp.list}
+  Download:         {<<: *acl, url: https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Download.list}
+
+rules:
+  - IP-CIDR,1.1.1.1/32,🚀 节点选择,no-resolve
+  - IP-CIDR,8.8.8.8/32,🚀 节点选择,no-resolve
+  - RULE-SET,LocalAreaNetwork,🎯 全球直连
+  - RULE-SET,UnBan,🎯 全球直连
+  - RULE-SET,BanAD,🛑 广告拦截
+  - RULE-SET,BanProgramAD,🍃 应用净化
+  - RULE-SET,GoogleFCM,📢 谷歌FCM
+  - RULE-SET,GoogleCN,🎯 全球直连
+  - RULE-SET,SteamCN,🎯 全球直连
+  - RULE-SET,Bing,Ⓜ️ 微软Bing
+  - RULE-SET,OneDrive,Ⓜ️ 微软云盘
+  - RULE-SET,Microsoft,Ⓜ️ 微软服务
+  - RULE-SET,Apple,🍎 苹果服务
+  - RULE-SET,Telegram,📲 电报消息
+  - RULE-SET,AI,💬 Ai平台
+  - RULE-SET,OpenAi,💬 Ai平台
+  - RULE-SET,NetEaseMusic,🎶 网易音乐
+  - RULE-SET,Epic,🎮 游戏平台
+  - RULE-SET,Origin,🎮 游戏平台
+  - RULE-SET,Sony,🎮 游戏平台
+  - RULE-SET,Steam,🎮 游戏平台
+  - RULE-SET,Nintendo,🎮 游戏平台
+  - RULE-SET,YouTube,📹 油管视频
+  - RULE-SET,BilibiliHMT,📺 哔哩哔哩
+  - RULE-SET,Bilibili,📺 哔哩哔哩
+  - RULE-SET,ChinaMedia,🌏 国内媒体
+  - RULE-SET,ProxyMedia,🌍 国外媒体
+  - RULE-SET,ProxyGFWlist,🚀 节点选择
+  - RULE-SET,ChinaDomain,🎯 全球直连
+  - RULE-SET,ChinaCompanyIp,🎯 全球直连
+  - RULE-SET,Download,🎯 全球直连
+  - GEOIP,CN,🎯 全球直连
+  - MATCH,🐟 漏网之鱼

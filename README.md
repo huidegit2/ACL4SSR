@@ -1,124 +1,97 @@
-# SSR去广告规则/GFWList规则/Clash规则碎片
+# ACL4SSR（Mihomo 零 DNS 泄露规范版）
 
-* 项目基于CC-BY-SA-4.0协议发布  [![CC-BY-SA-4.0](https://licensebuttons.net/l/by-sa/4.0/88x31.png)](https://creativecommons.org/licenses/by-sa/4.0/deed.zh)
-* 仅推荐未root的安卓手机使用。
-* Telegram频道订阅地址：**[https://t.me/ACL4SSR](https://t.me/ACL4SSR)**
-* [关于中国的互联网](https://github.com/ACL4SSR/ACL4SSR/wiki/关于中国的互联网)
-  
-# 安卓 SSR 去广告ACL规则
-  * 屏蔽小米手机和魅族flyme rom系统广告
-  * 国内网站均直接连接
-  * 屏蔽常用视频网站广告
-  * 屏蔽常用网站广告、其他流媒体网站广告
-  * 屏蔽部分应用程序开屏广告
-  * 屏蔽部分运营商劫持网页弹出的漂浮球广告、流量统计
-  * 拦截常用应用程序的隐私跟踪、行为分析、数据统计
+[![License: CC BY-SA 4.0](https://licensebuttons.net/l/by-sa/4.0/88x31.png)](https://creativecommons.org/licenses/by-sa/4.0/deed.zh)
 
+本仓库基于上游 [ACL4SSR/ACL4SSR](https://github.com/ACL4SSR/ACL4SSR) 维护，面向现代 **Mihomo（Clash.Meta）** 客户端（Clash Party / Mihomo Party / Clash Verge Rev / FlClash / v2rayN-Mihomo）做了全面规范化与 **零 DNS 泄露** 改造，同时保留上游每日自动同步的 GFWList 与 `.mrs` 二进制规则集构建能力。
 
+---
 
-# 版本解释
+## 核心改进
 
-## SSR直接可用的规则
+- **彻底修复 DNS 泄露**：废弃旧版 Clash `nameserver(国内) + fallback(海外)` 的并发查询写法，改用 `respect-rules: true` + `direct-nameserver` / `proxy-server-nameserver` 隔离 + 海外加密 DoH 强制走代理。
+- **开箱即用的 Mihomo 模板**：新增 [`Clash/Mihomo_NoLeak_Template.yaml`](Clash/Mihomo_NoLeak_Template.yaml)，内置完整 `sniffer`、`tun`、零泄露 `dns` 与本仓库自托管 `rule-providers`。
+- **精简无冗余分流配置**：新增 [`Clash/config/ACL4SSR_Online_Full_NoLeak.ini`](Clash/config/ACL4SSR_Online_Full_NoLeak.ini)，用于 `subconverter` 订阅转换，默认关联零泄露基础配置，精简冗余国家分组与流媒体分组。
+- **完全兼容上游同步**：保留 `Acl/`、`Clash/*.list`、`Clash/Ruleset/`、`Clash/mrs/` 及 `.github/workflows/update.yml` 自动更新流程，无冲突合并。
 
-文件               | 默认  | 去广告  | 局域网 |   国内IP段  |   国内域名    |     国外
-----              | ----  |  ----  | ----  |   ----     |     ----     |    ----
-[banAD.acl](https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Acl/banAD.acl)         |  代理  |   是   |  直连  |    有-直连  | 常用域名-直连  |  代理-常用国外域名增强
-[onlybanAD.acl](https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Acl/onlybanAD.acl)     |  代理  |   是   |  直连  |    无      |    无         |  代理-常用国外域名增强
-[nobanAD.acl](https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Acl/nobanAD.acl)       |  代理  |   否   |  直连  |    有-直连  |  常用域名-直连 |  全局代理
-[backcn-banAD.acl](https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Acl/backcn-banAD.acl)  |  代理  |   是   |  直连  |    有-代理  |    无         | 直连-gfwlist列表 
-[gfwlist-banAD.acl](https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Acl/gfwlist-banAD.acl) |  直连  |   是   |  直连  |    无      |    无         |  代理-gfwlist列表
-[fullgfwlist.acl](https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Acl/fullgfwlist.acl )   |  直连  |   否   |  直连  |    无      |    无         |  代理-gfwlist列表
-[gfwlist-user.rule](https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Acl/gfwlist-user.rule) |  直连  |   是   |  直连  |    无      |     无        |  代理-gfwlist列表
+---
 
+## 快速使用
 
+### 1. Mihomo / Clash 客户端直接使用完整模板
 
-## 其他规则转换 clash Quantumul Surge Surfboard Trojan
+- 零 DNS 泄露完整模板（填入 `proxies` 或挂载 `proxy-providers` 即可使用）：
+  ```text
+  https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/Mihomo_NoLeak_Template.yaml
+  ```
+- 零 DNS 泄露通用基础配置（可作为覆写模板或 `clash_rule_base`）：
+  ```text
+  https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/GeneralClashConfig.yml
+  ```
 
-​	前后端都是开源的，自己随便搭建。自建的话，只自建后端已经足够
+### 2. 订阅转换（subconverter）外部配置链接
 
-前端：[sub-web]( https://github.com/CareyWang/sub-web)
+- **推荐 · 零 DNS 泄露精简完整版**（无冗余国家分组、无奈飞/巴哈姆特，内置防泄露规则与基础模板）：
+  ```text
+  https://raw.githubusercontent.com/huidegit2/ACL4SSR/master/Clash/config/ACL4SSR_Online_Full_NoLeak.ini
+  ```
+- 原版兼容配置仍保留在 [`Clash/config/`](Clash/config/) 目录下（如 `ACL4SSR_Online_Full.ini`、`ACL4SSR_Online_Mini.ini` 等）。
 
-后端：[subconverter](https://github.com/tindy2013/subconverter/blob/master/README-cn.md) 
+---
 
-**支持类型**
+## 零 DNS 泄露架构说明
 
-| 类型                         | 作为源类型 | 作为目标类型 | 参数                |
-| ---------------------------- | :--------: | :----------: | ------------------- |
-| Clash                        |     ✓      |      ✓       | clash               |
-| ClashR                       |     ✓      |      ✓       | clashr              |
-| Quantumult (完整配置)        |     ✓      |      ✓       | quan                |
-| Quantumult X (完整配置)      |     ✓      |      ✓       | quanx               |
-| Loon                         |     ✓      |      ✓       | loon                |
-| Mellow                       |     ✓      |      ✓       | mellow              |
-| SS (SIP002)                  |     ✓      |      ✓       | ss                  |
-| SS (软件订阅)                |     ✓      |      ✓       | sssub               |
-| SSD                          |     ✓      |      ✓       | ssd                 |
-| SSR                          |     ✓      |      ✓       | ssr                 |
-| Surfboard                    |     ✓      |      ✓       | surfboard           |
-| Surge 2                      |     ✓      |      ✓       | surge&ver=2         |
-| Surge 3                      |     ✓      |      ✓       | surge&ver=3         |
-| Surge 4                      |     ✓      |      ✓       | surge&ver=4         |
-| Trojan                       |     ✓      |      ✓       | trojan              |
-| V2Ray                        |     ✓      |      ✓       | v2ray               |
-| 类 TG 代理的 HTTP/Socks 链接 |     ✓      |      ×       | 仅支持 `&url=` 调用 |
+| 项目 | 旧版 ACL4SSR 写法（会泄露） | 本仓库修复后写法（0 泄露） |
+| :--- | :--- | :--- |
+| 默认 `nameserver` | 国内 DNS + `fallback` 并发海外 DNS | **纯海外 DoH**（`1.1.1.1` / `8.8.8.8` 强制 `#🚀 节点选择`） |
+| 未知 / 检测站域名 | 并发向阿里/腾讯 DNS 发出查询 → **必然泄露** | 仅经代理发往海外 DoH → **不触碰国内 DNS** |
+| 国内直连域名 | 与境外混用 | 严格交由 `direct-nameserver` 与 `nameserver-policy(geosite:cn,private)` |
+| 节点服务器域名 | 混用明文 UDP | 独立由 `proxy-server-nameserver`（国内加密 DoH）解析 |
+| 流量嗅探与劫持 | 未配置 | 开启 `sniffer` 域名嗅探与 `tun.dns-hijack` |
 
+> **客户端复测建议**：导入配置后开启客户端 **TUN 模式**，并在浏览器设置中关闭自带的“安全 DNS（DoH）”，然后前往 `ipleak.net` 或 `browserleaks.com/dns` 检测，即可确认无国内 DNS 泄露。
 
+---
 
-## Clash规则碎片
+## 仓库目录结构
 
-主要文件在clash文件夹下，只是一些规则碎片，可以配合一些订阅转换进行使用。
+```text
+ACL4SSR/
+├── Clash/
+│   ├── GeneralClashConfig.yml                # 零 DNS 泄露通用 Mihomo 基础配置
+│   ├── Mihomo_NoLeak_Template.yaml           # 开箱即用的 Mihomo 零泄露完整模板
+│   ├── config/
+│   │   ├── ACL4SSR_Online_Full_NoLeak.ini    # 推荐：零 DNS 泄露精简订阅转换配置
+│   │   └── ...                               # 上游原版 subconverter 配置集合
+│   ├── Ruleset/                              # 细分服务规则集（AI / OpenAi / YouTube / Steam 等）
+│   ├── mrs/                                  # Mihomo 高性能二进制规则集（由 Action 自动构建）
+│   ├── Providers/                            # Rule Provider 格式规则
+│   └── *.list                                # 通用 Classical 规则碎片（去广告 / 直连 / GFWList 等）
+├── Acl/                                      # 传统 SS / SSR ACL 规则文件
+├── scripts/                                  # GFWList 自动解析脚本
+└── .github/workflows/update.yml              # 每日自动更新 GFWList 与构建 .mrs 规则
+```
 
-具体怎么使用需要看对应软件配置是怎么写的，还要请大家阅读你所使用的软件文档，看是否能使用
+---
 
-示例：项目里/Clash/config/目录下存放的是 [subconverter](https://github.com/tindy2013/subconverter/blob/master/README-cn.md#外部配置)的 配置示例
+## 常用规则碎片索引
 
-| 文件                   | 类型                 | 解释                                                         |
-| ---------------------- | -------------------- | ------------------------------------------------------------ |
-| BanAD.list             | 规则碎片-去广告      | 只包含常见广告关键字、广告联盟。无副作用，放心使用           |
-| BanProgramAD.list      | 规则碎片-去广告      | 包含常用应用的各种去广告规则。可能有轻微副作用，可放心使用。（如果网站功能和广告冲突，会删掉去广告规则） |
-| BanEasyListChina.list  | 规则碎片-去广告      | AdblockPlus中的中国所有的屏蔽域名                            |
-| LocalAreaNetwork.list  | 规则碎片-直连        | 本地地址和路由器直连域名啥的                                 |
-| ChinaDomain.list       | 规则碎片-直连        | 国内常见域名、直连CDN等。（很全，常用网址都有）              |
-| ChinaCompanyIp.list    | 规则碎片-直连        | 国内BAT公司及云服务厂商的IP段。所有在该云服务上的网站都可以直连。比如你网站在阿里云香港都可以直连。 |
-| ChinaIp.list           | 规则碎片-直连        | IPIP的国内地址段。比GeoIp更好。电脑性能好，可以引入          |
-| Download.list          | 规则碎片-直连        | 一些下载用的域名                                             |
-| Apple.list             | 规则碎片             | 苹果公司的所有域名                                           |
-| Microsoft.list         | 规则碎片             | 微软公司的所有域名                                           |
-| OneDrive.list          | 规则碎片             | OneDrive                                                     |
-| GoogleCN.list          | 规则碎片-直连        | 谷歌在中国能直连的网址列表                                   |
-| Telegram.list          | 规则碎片-代理        | Telegram的所有域名                                           |
-| Netflix.list           | 规则碎片-代理        | Netflix的所有域名                                            |
-| ProxyGFWlist.list      | 规则碎片-代理        | GFW的全量列表                                                |
-| ProxyLite.list         | 规则碎片-代理        | 比较精简的代理列表，包含常用的，以及被污染的域名             |
-| GeneralClashConfig.yml | clash配置文件        | 放行一堆国内的常用域名，配合系统代理更牛逼。 配置很全，自带中文注释。可以自行使用 |
-| pref.ini               | subconverter配置文件 | 更改了一些基础配置，将规则变成ACL4SSR                        |
+| 规则文件 | 用途 | 直连 RAW 地址 |
+| :--- | :--- | :--- |
+| `LocalAreaNetwork.list` | 局域网与保留地址直连 | `.../Clash/LocalAreaNetwork.list` |
+| `BanAD.list` | 常见广告域名拦截 | `.../Clash/BanAD.list` |
+| `BanProgramAD.list` | 常用应用广告拦截 | `.../Clash/BanProgramAD.list` |
+| `Ruleset/AI.list` & `OpenAi.list` | AI 平台（ChatGPT / Claude / Gemini 等） | `.../Clash/Ruleset/AI.list` |
+| `Telegram.list` | Telegram 专用规则 | `.../Clash/Telegram.list` |
+| `Ruleset/YouTube.list` | YouTube 专用规则 | `.../Clash/Ruleset/YouTube.list` |
+| `ProxyGFWlist.list` | 全量 GFW 代理列表 | `.../Clash/ProxyGFWlist.list` |
+| `ChinaDomain.list` | 国内常用域名直连 | `.../Clash/ChinaDomain.list` |
+| `ChinaCompanyIp.list` | 国内大厂与云厂商 IP 段直连 | `.../Clash/ChinaCompanyIp.list` |
 
+*(完整前缀均为 `https://raw.githubusercontent.com/huidegit2/ACL4SSR/master`)*
 
+---
 
-# ♻️ SS/SSR ACL Files Download：
-* ACL更新地址（**白名单**）：https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/banAD.acl
-* ACL更新地址（**黑名单**）：https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/gfwlist-banAD.acl
-* ACL更新地址（**全局**）：https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/onlybanAD.acl
-* ACL更新地址（**仅GFWList**）：https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/fullgfwlist.acl （原版SS**能且仅能**使用此规则）
-* ACL更新地址（**国内代理**）：https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/backcn-banAD.acl
-* ACL更新地址（**白名单，无去广告**）：https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/nobanAD.acl
-* SSR C# GFWList user.rule ：https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/gfwlist-user.rule
+## 致谢与许可
 
-
-# Root手机推荐：
-* 1.自带去广告的VIA浏览器 http://www.coolapk.com/apk/mark.via
-* 2.HOSTS 广告快走中国版 http://www.coolapk.com/apk/mark.via
-* 3.HOSTS 广告快走开AdAway http://www.coolapk.com/apk/org.adaway
-* https://github.com/neko-dev/neohosts
-* Google Hosts 请移步 https://github.com/googlehosts/hosts
-
-
-# 注：
-
-* 浏览器内部广告太多了，单凭几百条规则可能过滤不过来。少许遗漏，请谅解
-
-* 有问题请发issue,说明状况和所用规则。
-
-# License		
-[![](https://licensebuttons.net/l/by-sa/4.0/88x31.png)](https://creativecommons.org/licenses/by-sa/4.0/deed.zh)
-* CC-BY-SA-4.0
+- 上游规则来源：[ACL4SSR/ACL4SSR](https://github.com/ACL4SSR/ACL4SSR)
+- 本项目继续遵循 **[CC-BY-SA-4.0](LICENCE)** 开源协议发布。
